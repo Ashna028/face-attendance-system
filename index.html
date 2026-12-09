@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Face Attendance System</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1c2333;
+    --muted: #6b7386;
+    --line: #e4e8f0;
+    --primary: #4f46e5;
+    --primary-dark: #3730a3;
+    --green: #16a34a;
+    --green-soft: #e8f7ee;
+    --amber: #b45309;
+    --amber-soft: #fef3c7;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --radius: 16px;
+    --shadow: 0 10px 30px rgba(28, 35, 51, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(120deg, #4f46e5, #7c3aed 55%, #db2777);
+    color: #fff;
+    padding: 42px 20px 96px;
+    text-align: center;
+  }
+  header h1 { font-size: clamp(26px, 4vw, 40px); font-weight: 800; letter-spacing: -0.5px; }
+  header p { margin-top: 10px; opacity: 0.92; font-size: 16px; }
+  header .badge {
+    display: inline-block;
+    margin-bottom: 14px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+  }
+  main { max-width: 1080px; margin: -64px auto 48px; padding: 0 18px; }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .stat {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+  }
+  .stat .label { color: var(--muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; }
+  .stat .value { font-size: 34px; font-weight: 800; margin-top: 6px; }
+  .stat .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 26px;
+    margin-bottom: 20px;
+  }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+  .tab {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade 0.25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  h2 { font-size: 20px; margin-bottom: 6px; }
+  .hint { color: var(--muted); font-size: 14px; margin-bottom: 18px; line-height: 1.5; }
+  .dropzone {
+    border: 2px dashed #c7cdf5;
+    border-radius: 14px;
+    padding: 34px 18px;
+    text-align: center;
+    cursor: pointer;
+    background: #fafaff;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .dropzone:hover, .dropzone.over { border-color: var(--primary); background: #f0f1ff; }
+  .dropzone .icon { font-size: 38px; }
+  .dropzone p { margin-top: 8px; color: var(--muted); font-size: 14px; }
+  .dropzone strong { color: var(--primary); }
+  input[type="file"] { display: none; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 22px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-ghost { background: #eef0f7; color: var(--ink); }
+  .btn-danger { background: var(--red-soft); color: var(--red); }
+  .btn:disabled { opacity: 0.55; cursor: wait; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .field input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: inherit;
+  }
+  .field input:focus { outline: 2px solid #c7cdf5; border-color: var(--primary); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+  video, .preview-img {
+    width: 100%;
+    border-radius: 14px;
+    background: #111;
+    display: block;
+  }
+  .preview-wrap { margin-top: 16px; }
+  .preview-wrap.hidden { display: none; }
+  .thumbs { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .thumbs img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; border: 2px solid var(--line); }
+  .alert {
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-size: 14px;
+    margin-top: 16px;
+    line-height: 1.5;
+  }
+  .alert.hidden { display: none; }
+  .alert.error { background: var(--red-soft); color: #991b1b; }
+  .alert.success { background: var(--green-soft); color: #14532d; }
+  .alert.info { background: #e0e7ff; color: #1e3a8a; }
+  .chips { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .chip {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border: 1px solid var(--line); border-radius: 12px; padding: 13px 16px;
+  }
+  .chip .who { font-weight: 700; }
+  .chip .meta { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .pill {
+    font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px; white-space: nowrap;
+  }
+  .pill.present { background: var(--green-soft); color: var(--green); }
+  .pill.already { background: var(--amber-soft); color: var(--amber); }
+  .pill.unknown { background: var(--red-soft); color: var(--red); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; }
+  .table-wrap { overflow-x: auto; }
+  .empty { color: var(--muted); text-align: center; padding: 26px 10px; font-size: 14px; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .count-badge { background: #eef0f7; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 700; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding-bottom: 28px; }
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">FLASK &nbsp;•&nbsp; OPENCV &nbsp;•&nbsp; FACE RECOGNITION</span>
+  <h1>Face Attendance System</h1>
+  <p>Register people once with a few photos, then mark attendance from any group photo in seconds.</p>
+</header>
+
+<main>
+  <section class="stats">
+    <div class="stat"><div class="label">Registered</div><div class="value" id="stat-total">{{ stats.total_students }}</div><div class="sub">people in the system</div></div>
+    <div class="stat"><div class="label">Present today</div><div class="value" id="stat-present">{{ stats.present_today }}</div><div class="sub">{{ stats.date }}</div></div>
+    <div class="stat"><div class="label">Attendance rate</div><div class="value" id="stat-rate">{{ stats.attendance_rate }}%</div><div class="sub">of registered people, today</div></div>
+    <div class="stat"><div class="label">Total marks</div><div class="value" id="stat-marks">{{ stats.total_marks }}</div><div class="sub">all-time check-ins</div></div>
+  </section>
+
+  <section class="card">
+    <div class="tabs">
+      <button class="tab active" data-tab="attendance">Mark Attendance</button>
+      <button class="tab" data-tab="register">Register a Person</button>
+      <button class="tab" data-tab="records">Records</button>
+    </div>
+
+    <!-- MARK ATTENDANCE -->
+    <div class="panel active" id="panel-attendance">
+      <h2>Mark attendance</h2>
+      <p class="hint">Upload a group photo, or open the webcam and take one. Every face is detected and matched against the registered people, then marked present for today.</p>
+      <div class="dropzone" id="att-drop">
+        <div class="icon">📷</div>
+        <p><strong>Click to choose a photo</strong> or drag one here</p>
+        <p>JPG or PNG, up to 16 MB</p>
+        <input type="file" id="att-file" accept="image/*">
+      </div>
+      <div class="row">
+        <button class="btn btn-ghost" id="att-webcam-btn">Use Webcam</button>
+        <button class="btn btn-primary" id="att-submit" disabled>Mark Attendance</button>
+      </div>
+      <div class="preview-wrap hidden" id="att-cam-wrap">
+        <video id="att-video" autoplay playsinline></video>
+        <div class="row"><button class="btn btn-primary" id="att-snap">Take Photo</button>
+        <button class="btn btn-ghost" id="att-cam-stop">Close Camera</button></div>
+      </div>
+      <div class="preview-wrap hidden" id="att-preview-wrap">
+        <img class="preview-img" id="att-preview" alt="Attendance photo result">
+      </div>
+      <div class="alert hidden" id="att-alert"></div>
+      <div class="chips" id="att-results"></div>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="panel" id="panel-register">
+      <h2>Register a person</h2>
+      <p class="hint">Add a name, a roll number and at least 3 clear front-facing photos. More photos from different angles make recognition more reliable.</p>
+      <div class="grid-2">
+        <div class="field"><label for="reg-name">Full name</label><input id="reg-name" type="text" placeholder="e.g. Ashna Irfan"></div>
+        <div class="field"><label for="reg-roll">Roll number</label><input id="reg-roll" type="text" placeholder="e.g. BSAI-GIU-FA24-028"></div>
+      </div>
+      <div class="dropzone" id="reg-drop">
+        <div class="icon">🖼️</div>
+        <p><strong>Click to add photos</strong> or drag them here</p>
+        <p>3 or more photos work best</p>
+        <input type="file" id="reg-files" accept="image/*" multiple>
+      </div>
+      <div class="thumbs" id="reg-thumbs"></div>
+      <div class="row">
+        <button class="btn btn-primary" id="reg-submit">Register Person</button>
+        <button class="btn btn-ghost" id="reg-clear">Clear Photos</button>
+      </div>
+      <div class="alert hidden" id="reg-alert"></div>
+    </div>
+
+    <!-- RECORDS -->
+    <div class="panel" id="panel-records">
+      <div class="toolbar">
+        <h2>Attendance records</h2>
+        <a class="btn btn-ghost" href="/api/export" style="text-decoration:none;">Download CSV</a>
+      </div>
+      <p class="hint">Everyone marked present today, plus the recent history. Export the full record as a CSV file any time.</p>
+      <h2 style="font-size:16px; margin-top: 10px;">Present today <span class="count-badge" id="today-count">{{ today|length }}</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Roll Number</th><th>Time</th><th>Confidence</th></tr></thead>
+          <tbody id="today-body">
+            {% for row in today %}
+            <tr><td>{{ row.name }}</td><td>{{ row.roll }}</td><td>{{ row.time }}</td><td>{{ row.confidence }}</td></tr>
+            {% else %}
+            <tr><td colspan="4" class="empty">Nobody marked present yet today.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <h2 style="font-size:16px; margin-top: 26px;">Recent history</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Name</th><th>Roll Number</th><th>Time</th></tr></thead>
+          <tbody>
+            {% for row in history %}
+            <tr><td>{{ row.date }}</td><td>{{ row.name }}</td><td>{{ row.roll }}</td><td>{{ row.time }}</td></tr>
+            {% else %}
+            <tr><td colspan="4" class="empty">No attendance recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <h2 style="font-size:16px; margin-top: 26px;">Registered people <span class="count-badge">{{ students|length }}</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Roll Number</th><th>Added</th><th></th></tr></thead>
+          <tbody id="students-body">
+            {% for s in students %}
+            <tr><td>{{ s.name }}</td><td>{{ s.roll }}</td><td>{{ s.created_at }}</td>
+            <td><button class="btn btn-danger" data-del="{{ s.id }}">Remove</button></td></tr>
+            {% else %}
+            <tr><td colspan="4" class="empty">No one registered yet. Add the first person above.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <footer>Face data stays on this machine. Built with Flask, OpenCV and SQLite.</footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+// Tabs
+document.querySelectorAll(".tab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    $("panel-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+function showAlert(el, kind, text) {
+  el.className = "alert " + kind;
+  el.textContent = text;
+}
+function hideAlert(el) { el.className = "alert hidden"; }
+
+// ---------- Attendance ----------
+let attBlob = null;
+let attStream = null;
+const attDrop = $("att-drop"), attFile = $("att-file");
+
+attDrop.addEventListener("click", () => attFile.click());
+attDrop.addEventListener("dragover", (e) => { e.preventDefault(); attDrop.classList.add("over"); });
+attDrop.addEventListener("dragleave", () => attDrop.classList.remove("over"));
+attDrop.addEventListener("drop", (e) => {
+  e.preventDefault(); attDrop.classList.remove("over");
+  if (e.dataTransfer.files.length) setAttFile(e.dataTransfer.files[0]);
+});
+attFile.addEventListener("change", () => { if (attFile.files.length) setAttFile(attFile.files[0]); });
+
+function setAttFile(file) {
+  attBlob = file;
+  $("att-preview").src = URL.createObjectURL(file);
+  $("att-preview-wrap").classList.remove("hidden");
+  $("att-submit").disabled = false;
+  $("att-results").innerHTML = "";
+  hideAlert($("att-alert"));
+}
+
+$("att-webcam-btn").addEventListener("click", async () => {
+  try {
+    attStream = await navigator.mediaDevices.getUserMedia({ video: true });
+    $("att-video").srcObject = attStream;
+    $("att-cam-wrap").classList.remove("hidden");
+  } catch (err) {
+    showAlert($("att-alert"), "error", "Camera is not available: " + err.message);
+  }
+});
+$("att-cam-stop").addEventListener("click", stopAttCam);
+function stopAttCam() {
+  if (attStream) attStream.getTracks().forEach((t) => t.stop());
+  attStream = null;
+  $("att-cam-wrap").classList.add("hidden");
+}
+$("att-snap").addEventListener("click", () => {
+  const video = $("att-video");
+  const canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+  canvas.getContext("2d").drawImage(video, 0, 0);
+  canvas.toBlob((blob) => { stopAttCam(); setAttFile(blob); }, "image/jpeg", 0.92);
+});
+
+$("att-submit").addEventListener("click", async () => {
+  if (!attBlob) return;
+  const btn = $("att-submit");
+  btn.disabled = true; btn.textContent = "Checking faces…";
+  showAlert($("att-alert"), "info", "Detecting faces and matching them against registered people…");
+  const form = new FormData();
+  form.append("photo", attBlob, "photo.jpg");
+  try {
+    const res = await fetch("/api/attendance", { method: "POST", body: form });
+    const data = await res.json();
+    if (!data.ok) { showAlert($("att-alert"), "error", data.error); $("att-results").innerHTML = ""; return; }
+    hideAlert($("att-alert"));
+    if (data.image) {
+      $("att-preview").src = data.image;
+      $("att-preview-wrap").classList.remove("hidden");
+    }
+    const present = data.results.filter((r) => r.status === "present").length;
+    const already = data.results.filter((r) => r.status === "already").length;
+    const unknown = data.results.filter((r) => r.status === "unknown").length;
+    $("att-results").innerHTML = data.results.map((r) => `
+      <div class="chip">
+        <div><div class="who">${r.name}</div>
+        <div class="meta">Roll: ${r.roll}${r.confidence !== null ? " • Confidence: " + r.confidence : ""}</div></div>
+        <span class="pill ${r.status}">${r.status === "present" ? "Marked present" : r.status === "already" ? "Already marked" : "Unknown face"}</span>
+      </div>`).join("");
+    showAlert($("att-alert"), "success",
+      `${data.results.length} face(s) found — ${present} marked present, ${already} already marked, ${unknown} unknown.`);
+    updateStats(data.stats);
+  } catch (err) {
+    showAlert($("att-alert"), "error", "Something went wrong: " + err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = "Mark Attendance";
+  }
+});
+
+function updateStats(s) {
+  if (!s) return;
+  $("stat-total").textContent = s.total_students;
+  $("stat-present").textContent = s.present_today;
+  $("stat-rate").textContent = s.attendance_rate + "%";
+  $("stat-marks").textContent = s.total_marks;
+  $("today-count").textContent = s.present_today;
+}
+
+// ---------- Registration ----------
+let regFiles = [];
+const regDrop = $("reg-drop"), regInput = $("reg-files");
+regDrop.addEventListener("click", () => regInput.click());
+regDrop.addEventListener("dragover", (e) => { e.preventDefault(); regDrop.classList.add("over"); });
+regDrop.addEventListener("dragleave", () => regDrop.classList.remove("over"));
+regDrop.addEventListener("drop", (e) => {
+  e.preventDefault(); regDrop.classList.remove("over");
+  addRegFiles(e.dataTransfer.files);
+});
+regInput.addEventListener("change", () => addRegFiles(regInput.files));
+
+function addRegFiles(files) {
+  for (const f of files) regFiles.push(f);
+  renderRegThumbs();
+}
+function renderRegThumbs() {
+  $("reg-thumbs").innerHTML = regFiles.map((f, i) =>
+    `<img src="${URL.createObjectURL(f)}" title="${f.name}" data-i="${i}">`).join("");
+}
+$("reg-clear").addEventListener("click", () => {
+  regFiles = []; renderRegThumbs(); regInput.value = "";
+});
+$("reg-submit").addEventListener("click", async () => {
+  const name = $("reg-name").value.trim();
+  const roll = $("reg-roll").value.trim();
+  if (!name || !roll) { showAlert($("reg-alert"), "error", "Please enter both a name and a roll number."); return; }
+  if (regFiles.length === 0) { showAlert($("reg-alert"), "error", "Please add at least one photo."); return; }
+  const btn = $("reg-submit");
+  btn.disabled = true; btn.textContent = "Registering…";
+  const form = new FormData();
+  form.append("name", name); form.append("roll", roll);
+  regFiles.forEach((f) => form.append("photos", f));
+  try {
+    const res = await fetch("/api/register", { method: "POST", body: form });
+    const data = await res.json();
+    if (!data.ok) { showAlert($("reg-alert"), "error", data.error); return; }
+    showAlert($("reg-alert"), "success", data.message);
+    regFiles = []; renderRegThumbs(); regInput.value = "";
+    $("reg-name").value = ""; $("reg-roll").value = "";
+    setTimeout(() => location.reload(), 1200);
+  } catch (err) {
+    showAlert($("reg-alert"), "error", "Something went wrong: " + err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = "Register Person";
+  }
+});
+
+// ---------- Delete person ----------
+document.querySelectorAll("[data-del]").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    if (!confirm("Remove this person and their attendance record?")) return;
+    await fetch("/api/students/" + btn.dataset.del, { method: "DELETE" });
+    location.reload();
+  });
+});
+</script>
+</body>
+</html>
