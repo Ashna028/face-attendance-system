@@ -10,7 +10,9 @@ Mark attendance from a photo instead of calling out names one by one. Register e
 - Marks each recognised person present once per day and skips duplicates
 - Flags faces it does not recognise as unknown instead of guessing
 - Shows an annotated photo with a green box and name for each recognised face
-- Keeps a live dashboard with registered people, present today and attendance rate
+- Keeps a live dashboard with registered people, present today and an attendance rate ring
+- Light clean interface with a face-detection scan-frame design, dark mode toggle and a matching favicon
+- Fully responsive layout for desktop and mobile with avatar initials in the records
 - Lets you export the full record as a CSV file for a teacher or manager
 - Works with an uploaded photo or a live webcam snapshot
 
@@ -54,6 +56,7 @@ Open http://127.0.0.1:5000 in your browser.
 app.py                  Flask app with the register, attendance, export and delete routes
 face_engine.py          Face detection, LBPH training, recognition and SQLite storage
 index.html              The full single-page interface with webcam capture
+static/favicon.svg      App icon used as the browser favicon and header logo
 requirements.txt        Python dependencies
 data/                   Face crops, trained model and attendance database (created on first run)
 ```
